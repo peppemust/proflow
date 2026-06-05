@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Generate PWA Icons</title>
+<style>
+  body { font-family: system-ui, sans-serif; padding: 40px; background: #F8FAFC; }
+  h2 { color: #1E293B; margin-bottom: 8px; }
+  p { color: #64748B; margin-bottom: 24px; }
+  .btn { display: inline-block; padding: 12px 24px; background: #2563EB; color: #fff;
+         border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; margin: 8px; }
+  .btn:hover { background: #1E40AF; }
+  canvas { display: none; }
+  .instructions { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px;
+                   padding: 20px; margin-top: 24px; }
+  .instructions ol li { margin-bottom: 8px; color: #334155; }
+  code { background: #EFF6FF; color: #1D4ED8; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+</style>
+</head>
+<body>
+<h2>ProcedureFlow — PWA Icon Generator</h2>
+<p>Click the buttons to download the icons. Then move them into an <code>icons/</code> subfolder inside the ProcedureFlow folder.</p>
+
+<button class="btn" onclick="generateIcon(192)">Download icon-192.png</button>
+<button class="btn" onclick="generateIcon(512)">Download icon-512.png</button>
+
+<canvas id="canvas"></canvas>
+
+<div class="instructions">
+  <strong>Steps after downloading:</strong>
+  <ol>
+    <li>Create a folder named <code>icons</code> inside the ProcedureFlow folder</li>
+    <li>Move both downloaded files (<code>icon-192.png</code> and <code>icon-512.png</code>) into <code>icons/</code></li>
+    <li>Open <code>index.html</code> in Chrome on your Android phone</li>
+    <li>Tap the three-dot menu → <strong>"Add to Home screen"</strong></li>
+    <li>The app installs like a native app!</li>
+  </ol>
+  <br>
+  <strong>Note:</strong> For the app to work offline, it must be served via a web server (not opened as a local file).
+  If you serve it locally with a simple HTTP server or host it on a company intranet, offline support and the install prompt will work fully.
+</div>
+
+<script>
+function generateIcon(size) {
+  const canvas = document.getElementById('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#2563EB');
+  grad.addColorStop(1, '#1E40AF');
+  ctx.fillStyle = grad;
+  const r = size * 0.18;
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.lineTo(size - r, 0);
+  ctx.quadraticCurveTo(size, 0, size, r);
+  ctx.lineTo(size, size - r);
+  ctx.quadraticCurveTo(size, size, size - r, size);
+  ctx.lineTo(r, size);
+  ctx.quadraticCurveTo(0, size, 0, size - r);
+  ctx.lineTo(0, r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Letter "P"
+  ctx.fillStyle = '#FFFFFF';
+  const fs = size * 0.52;
+  ctx.font = `700 ${fs}px "Segoe UI", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('P', size / 2, size / 2 + size * 0.03);
+
+  // Small "F" subscript
+  const fsSmall = size * 0.22;
+  ctx.font = `600 ${fsSmall}px "Segoe UI", system-ui, sans-serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.fillText('F', size * 0.68, size * 0.72);
+
+  // Download
+  canvas.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `icon-${size}.png`;
+    a.click();
+  }, 'image/png');
+}
+</script>
+</body>
+</html>

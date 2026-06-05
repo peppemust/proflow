@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ProcedureFlow</title>
+<meta name="description" content="Operational procedures consultant">
+<meta name="theme-color" content="#2563EB">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ProcedureFlow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js"></script>
+<style>
+/* ── Teams dark theme ────────────────────────────────── */
+body.teams-dark {
+  --primary: #6EA3FF;
+  --primary-dark: #93BEFF;
+  --primary-light: #1A2A4A;
+  --bg-app: #1F1F1F;
+  --bg-sidebar: #141414;
+  --bg-card: #2D2D2D;
+  --text-primary: #EDEDED;
+  --text-secondary: #ABABAB;
+  --text-muted: #707070;
+  --border: #3D3D3D;
+}
+
+/* ── Teams high-contrast theme ───────────────────────── */
+body.teams-contrast {
+  --primary: #FFFF00;
+  --primary-dark: #FFFF00;
+  --primary-light: #000000;
+  --bg-app: #000000;
+  --bg-sidebar: #000000;
+  --bg-card: #000000;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #D4D4D4;
+  --border: #FFFFFF;
+}
+body.teams-contrast .search-input,
+body.teams-contrast .proc-item,
+body.teams-contrast .step-card { border-color: #FFFFFF; }
+body.teams-contrast .proc-item.active { background: #FFFF00; color: #000; }
+
+/* ── Manual dark mode ────────────────────────────────── */
+body.dark {
+  --primary: #6EA3FF;
+  --primary-dark: #93BEFF;
+  --primary-light: #1A2A4A;
+  --bg-app: #1A1A2E;
+  --bg-sidebar: #0F0F1A;
+  --bg-card: #1E1E30;
+  --text-primary: #EDEDED;
+  --text-secondary: #ABABAB;
+  --text-muted: #606070;
+  --border: #2E2E45;
+}
+body.dark .search-input:focus { background: var(--bg-card); box-shadow: 0 0 0 3px rgba(110,163,255,0.15); }
+body.dark .step-card.state-yes { background: linear-gradient(to right, #0d2218, var(--bg-card)); border-color: #1a4731; }
+body.dark .proc-item .highlight { background: #854d0e; color: #fef9c3; }
+
+/* ── Dark toggle button ──────────────────────────────── */
+.dark-toggle {
+  margin-left: auto;
+  width: 30px; height: 30px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: 1.5px solid var(--border);
+  color: var(--text-muted); cursor: pointer;
+  transition: all var(--transition); flex-shrink: 0;
+}
+.dark-toggle:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.dark-toggle .icon-moon { display: block; }
+.dark-toggle .icon-sun  { display: none; }
+body.dark .dark-toggle .icon-moon { display: none; }
+body.dark .dark-toggle .icon-sun  { display: block; }
+
+/* ── Language picker ─────────────────────────────────── */
+.lang-picker { position: relative; flex-shrink: 0; }
+.lang-btn {
+  height: 30px; padding: 0 7px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 3px;
+  background: none; border: 1.5px solid var(--border);
+  color: var(--text-muted); cursor: pointer;
+  font-size: 0.68rem; font-weight: 700; font-family: inherit; letter-spacing: 0.03em;
+  transition: all var(--transition);
+}
+.lang-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.lang-dropdown {
+  display: none; position: absolute; top: calc(100% + 6px); right: 0;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+  overflow: hidden; z-index: 300; min-width: 136px;
+}
+.lang-dropdown.open { display: block; }
+.lang-option {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 12px;
+  background: none; border: none; cursor: pointer;
+  font-size: 0.8125rem; font-family: inherit;
+  color: var(--text-primary); text-align: left;
+  transition: background var(--transition);
+}
+.lang-option:hover { background: var(--bg-app); }
+.lang-option.active { color: var(--primary); font-weight: 600; }
+
+/* ── Inside Teams: hide redundant chrome ─────────────── */
+body.in-teams .mobile-header { display: none !important; }
+body.in-teams .sidebar-footer { display: none; }
+body.in-teams .logo-text { font-size: 1rem; }
+body.in-teams .dark-toggle { display: none; }
+
+/* ── Layout ──────────────────────────────────────────── */
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+.app-wrapper {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* ── Sidebar ─────────────────────────────────────────── */
+.sidebar {
+  width: 320px; min-width: 320px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  height: 100%; overflow: hidden;
+  transition: transform var(--transition);
+  z-index: 100;
+}
+
+.sidebar-header {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--primary);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; font-weight: 700;
+  flex-shrink: 0;
+}
+.logo-text { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); }
+.logo-text span { color: var(--primary); }
+
+.search-wrap { position: relative; }
+.search-wrap svg {
+  position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); pointer-events: none; flex-shrink: 0;
+}
+.search-input {
+  width: 100%; padding: 9px 12px 9px 36px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem; font-family: inherit; color: var(--text-primary);
+  background: var(--bg-app); transition: border-color var(--transition);
+}
+.search-input:focus { outline: none; border-color: var(--primary); background: var(--bg-card); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+.search-input::placeholder { color: var(--text-muted); }
+
+.search-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 8px; min-height: 18px;
+  font-size: 0.75rem; color: var(--text-muted);
+}
+.clear-search {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-muted); font-size: 0.75rem; padding: 0;
+  text-decoration: underline;
+}
+.clear-search:hover { color: var(--primary); }
+
+.cat-controls {
+  display: flex; gap: 6px; margin-top: 8px;
+}
+.cat-ctrl-btn {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 5px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app); color: var(--text-muted);
+  font-size: 0.7rem; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: all var(--transition);
+  white-space: nowrap;
+}
+.cat-ctrl-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+/* ── Procedure list ──────────────────────────────────── */
+.proc-list {
+  flex: 1; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 8px 0 16px;
+}
+
+.type-group { margin-bottom: 2px; }
+
+.type-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px;
+  cursor: pointer;
+  user-select: none;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid transparent;
+  transition: background var(--transition);
+}
+.type-header:hover { background: var(--bg-app); }
+
+.type-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.type-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.type-count {
+  font-size: 0.7rem; font-weight: 600;
+  padding: 2px 7px; border-radius: 99px;
+}
+.type-chevron {
+  transition: transform var(--transition); color: var(--text-muted);
+  flex-shrink: 0;
+}
+.type-group.collapsed .type-chevron { transform: rotate(-90deg); }
+
+.proc-items { overflow: hidden; }
+.type-group.collapsed .proc-items { display: none; }
+
+.proc-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px 9px 32px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all var(--transition);
+  font-size: 0.875rem; color: var(--text-secondary);
+  line-height: 1.4;
+}
+.proc-item:hover { background: var(--bg-app); color: var(--text-primary); }
+.proc-item.active {
+  background: var(--primary-light);
+  border-left-color: var(--primary);
+  color: var(--primary-dark);
+  font-weight: 500;
+}
+.proc-item .highlight { background: #FEF08A; border-radius: 2px; padding: 0 1px; }
+
+.empty-state {
+  padding: 40px 20px; text-align: center;
+  color: var(--text-muted); font-size: 0.875rem;
+}
+.empty-state svg { margin-bottom: 12px; opacity: 0.4; }
+
+/* ── Main content ────────────────────────────────────── */
+.main-content {
+  flex: 1; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
+  background: var(--bg-app);
+}
+
+/* Welcome screen */
+.welcome {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100%;
+  padding: 40px 24px;
+  text-align: center;
+}
+.welcome-icon {
+  width: 72px; height: 72px;
+  background: var(--primary-light);
+  border-radius: var(--radius-lg);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 24px;
+  color: var(--primary);
+}
+.welcome h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+.welcome p { color: var(--text-secondary); max-width: 400px; line-height: 1.7; }
+.welcome-tips {
+  margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+}
+.tip {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 16px;
+  font-size: 0.8125rem; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 8px; max-width: 200px;
+}
+.tip-icon { font-size: 1.2rem; }
+
+/* Procedure detail */
+.proc-detail { padding: 32px; max-width: 800px; }
+
+.proc-detail-header {
+  margin-bottom: 28px; padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.proc-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 99px;
+  font-size: 0.75rem; font-weight: 600;
+  margin-bottom: 12px;
+}
+.proc-title {
+  font-size: 1.6rem; font-weight: 700; color: var(--text-primary);
+  line-height: 1.3; margin-bottom: 12px;
+}
+.proc-description {
+  font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.7;
+}
+
+.steps-label {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.steps-list { display: flex; flex-direction: column; gap: 4px; }
+
+.step-card {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 10px 16px 10px 12px;
+  border-left: 3px solid var(--border);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: border-left-color var(--transition), background var(--transition);
+}
+.step-card:hover { border-left-color: var(--primary); background: var(--bg-card); }
+.step-bullet {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 7px;
+}
+.step-text { font-size: 0.9375rem; color: var(--text-primary); line-height: 1.65; }
+.step-sub-list { margin: 6px 0 0 0; padding-left: 18px; list-style: disc; }
+.step-sub-list li { color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 3px; line-height: 1.5; }
+
+.single-step {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  font-size: 0.9375rem; color: var(--text-primary); line-height: 1.7; white-space: pre-line;
+}
+
+/* ── Step body & check buttons ──────────────────────── */
+.step-body { flex: 1; min-width: 0; }
+
+.step-check-row {
+  display: flex; align-items: center; gap: 6px; margin-top: 10px;
+}
+
+.step-chk {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: var(--radius-sm);
+  font-size: 0.75rem; font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: var(--bg-app); color: var(--text-muted);
+  cursor: pointer; transition: all var(--transition); font-family: inherit;
+}
+.step-chk.yes:hover  { border-color: var(--success); color: var(--success); }
+.step-chk.no:hover   { border-color: var(--text-secondary); color: var(--text-secondary); }
+.step-chk.yes.active { background: var(--success); border-color: var(--success); color: #fff; }
+.step-chk.no.active  { background: var(--text-muted); border-color: var(--text-muted); color: #fff; }
+
+.step-card.state-yes { border-left-color: #16A34A; background: linear-gradient(to right, #F0FDF4, transparent); }
+.step-card.state-no  { opacity: 0.55; }
+.step-card.state-no .step-text { text-decoration: line-through; color: var(--text-muted); }
+body.dark .step-card.state-yes { background: linear-gradient(to right, #0d2218, transparent); border-left-color: #22c55e; }
+
+
+
+/* ── Sidebar footer ──────────────────────────────────── */
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.btn-install-pwa {
+  display: none; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 8px 12px; margin-bottom: 12px;
+  background: var(--primary); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 0.8125rem; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: all var(--transition);
+}
+.btn-install-pwa:hover {
+  background: var(--primary-dark);
+}
+.ios-install-tip {
+  display: none; align-items: center; gap: 8px;
+  padding: 8px 12px; margin-bottom: 12px;
+  background: var(--primary-light); color: var(--primary-dark);
+  border: 1px solid var(--border-focus); border-radius: var(--radius-sm);
+  font-size: 0.75rem; line-height: 1.4;
+}
+.ios-install-icon { font-size: 1rem; }
+.backend-link {
+  font-size: 0.75rem; color: var(--text-muted);
+  text-decoration: none; display: flex; align-items: center; gap: 4px;
+}
+.backend-link:hover { color: var(--primary); }
+
+/* ── Mobile header ───────────────────────────────────── */
+.mobile-header {
+  display: none;
+  align-items: center; gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 200;
+}
+.hamburger {
+  background: none; border: none; cursor: pointer;
+  padding: 6px; border-radius: var(--radius-sm);
+  color: var(--text-primary);
+}
+.hamburger:hover { background: var(--bg-app); }
+.mobile-logo { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+.mobile-logo span { color: var(--primary); }
+
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 99;
+  background: rgba(15,23,42,0.4);
+}
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 768px) {
+  body { overflow: auto; }
+  .app-wrapper { flex-direction: column; overflow: auto; height: auto; }
+
+  .mobile-header { display: flex; }
+
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.visible { display: block; }
+
+  .main-content { overflow: visible; min-height: calc(100vh - 56px); }
+  .proc-detail { padding: 20px 16px; }
+  .proc-title { font-size: 1.3rem; }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .sidebar { width: 280px; min-width: 280px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile header -->
+<header class="mobile-header" id="mobileHeader">
+  <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <span class="mobile-logo">Procedure<span>Flow</span></span>
+</header>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">P</div>
+        <span class="logo-text">Procedure<span>Flow</span></span>
+        <div class="lang-picker" id="langPicker">
+          <button class="lang-btn" id="langBtn" aria-label="Change language">
+            <span id="langFlag" style="font-size:1.1rem;line-height:1">🇬🇧</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-option" data-lang="it" onclick="setLang('it')">🇮🇹 &nbsp;Italiano</button>
+            <button class="lang-option" data-lang="en" onclick="setLang('en')">🇬🇧 &nbsp;English</button>
+            <button class="lang-option" data-lang="fr" onclick="setLang('fr')">🇫🇷 &nbsp;Français</button>
+            <button class="lang-option" data-lang="es" onclick="setLang('es')">🇪🇸 &nbsp;Español</button>
+          </div>
+        </div>
+        <button class="dark-toggle" id="darkToggle" aria-label="Toggle dark mode">
+          <!-- moon -->
+          <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <!-- sun -->
+          <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" class="search-input" id="searchInput" placeholder="Search procedures..." autocomplete="off">
+      </div>
+      <div class="search-meta">
+        <span id="searchCount"></span>
+        <button class="clear-search" id="clearSearch" style="display:none">Clear</button>
+      </div>
+      <div class="cat-controls" id="catControls" style="display:none">
+        <button class="cat-ctrl-btn" onclick="expandAll()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          Expand all
+        </button>
+        <button class="cat-ctrl-btn" onclick="collapseAll()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+          Collapse all
+        </button>
+      </div>
+    </div>
+
+    <div class="proc-list" id="procList">
+      <div class="empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        <p>Loading...</p>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button id="installPwaBtn" class="btn-install-pwa">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Install App
+      </button>
+      <div id="iosInstallTip" class="ios-install-tip">
+        <span class="ios-install-icon">📲</span>
+        <span>Tap <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle; margin:0 2px;"><rect x="4" y="12" width="16" height="10" rx="2" ry="2"></rect><polyline points="9 8 12 5 15 8"></polyline><line x1="12" y1="5" x2="12" y2="17"></line></svg> share and select "Add to Home Screen" to install.</span>
+      </div>
+      <a href="backend.html" class="backend-link">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+        Administration Panel
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content" id="mainContent">
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      </div>
+      <h1>Welcome to ProcedureFlow</h1>
+      <p>Select a procedure from the list on the left to view its details and operational steps.</p>
+      <div class="welcome-tips">
+        <div class="tip"><span class="tip-icon">🔍</span><span>Use the search bar to find procedures quickly</span></div>
+        <div class="tip"><span class="tip-icon">📂</span><span>Procedures are organised by category</span></div>
+        <div class="tip"><span class="tip-icon">📱</span><span>Works on tablet and smartphone too</span></div>
+      </div>
+    </div>
+    <div class="proc-detail" id="procDetail" style="display:none"></div>
+  </main>
+</div>
+
+<script>
+// ─── i18n ────────────────────────────────────────────────────────────────────
+const LANGS = {
+  it: {
+    flag: '🇮🇹', code: 'IT',
+    searchPlaceholder: 'Cerca procedure...',
+    procedures: 'procedura', procedures_pl: 'procedure',
+    results: 'risultato', results_pl: 'risultati',
+    clear: 'Cancella',
+    expandAll: 'Espandi tutto',
+    collapseAll: 'Comprimi tutto',
+    loading: 'Caricamento...',
+    noResults: 'Nessuna procedura trovata',
+    noData: 'Nessuna procedura caricata.<br>Vai al pannello di amministrazione per caricare le procedure.',
+    loadError: 'Errore di caricamento',
+    adminPanel: 'Pannello di amministrazione',
+    welcomeTitle: 'Benvenuto in ProcedureFlow',
+    welcomeText: 'Seleziona una procedura dalla lista a sinistra per visualizzarne i dettagli e i passaggi operativi.',
+    tip1: 'Usa la barra di ricerca per trovare procedure rapidamente',
+    tip2: 'Le procedure sono organizzate per categoria',
+    tip3: 'Funziona anche su tablet e smartphone',
+    stepsLabel: 'Passaggi operativi',
+    btnYes: '✓ Sì',
+    btnNA: '✕ N/D',
+    installBtnText: 'Installa App',
+    iosInstallTip: 'Tocca l\'icona di condivisione <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle; margin:0 2px;"><rect x="4" y="12" width="16" height="10" rx="2" ry="2"></rect><polyline points="9 8 12 5 15 8"></polyline><line x1="12" y1="5" x2="12" y2="17"></line></svg> e seleziona "Aggiungi alla schermata Home" per installare.',
+  },
+  en: {
+    flag: '🇬🇧', code: 'EN',
+    searchPlaceholder: 'Search procedures...',
+    procedures: 'procedure', procedures_pl: 'procedures',
+    results: 'result', results_pl: 'results',
+    clear: 'Clear',
+    expandAll: 'Expand all',
+    collapseAll: 'Collapse all',
+    loading: 'Loading...',
+    noResults: 'No procedures found',
+    noData: 'No procedures loaded.<br>Go to the administration panel to upload procedures.',
+    loadError: 'Loading error',
+    adminPanel: 'Administration Panel',
+    welcomeTitle: 'Welcome to ProcedureFlow',
+    welcomeText: 'Select a procedure from the list on the left to view its details and operational steps.',
+    tip1: 'Use the search bar to find procedures quickly',
+    tip2: 'Procedures are organised by category',
+    tip3: 'Works on tablet and smartphone too',
+    stepsLabel: 'Operational steps',
+    btnYes: '✓ Yes',
+    btnNA: '✕ N/A',
+    installBtnText: 'Install App',
+    iosInstallTip: 'Tap <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle; margin:0 2px;"><rect x="4" y="12" width="16" height="10" rx="2" ry="2"></rect><polyline points="9 8 12 5 15 8"></polyline><line x1="12" y1="5" x2="12" y2="17"></line></svg> share and select "Add to Home Screen" to install.',
+  },
+  fr: {
+    flag: '🇫🇷', code: 'FR',
+    searchPlaceholder: 'Rechercher des procédures...',
+    procedures: 'procédure', procedures_pl: 'procédures',
+    results: 'résultat', results_pl: 'résultats',
+    clear: 'Effacer',
+    expandAll: 'Tout développer',
+    collapseAll: 'Tout réduire',
+    loading: 'Chargement...',
+    noResults: 'Aucune procédure trouvée',
+    noData: 'Aucune procédure chargée.<br>Accédez au panneau d\'administration pour importer des procédures.',
+    loadError: 'Erreur de chargement',
+    adminPanel: 'Panneau d\'administration',
+    welcomeTitle: 'Bienvenue sur ProcedureFlow',
+    welcomeText: 'Sélectionnez une procédure dans la liste à gauche pour afficher ses détails et ses étapes opérationnelles.',
+    tip1: 'Utilisez la barre de recherche pour trouver rapidement des procédures',
+    tip2: 'Les procédures sont organisées par catégorie',
+    tip3: 'Fonctionne aussi sur tablette et smartphone',
+    stepsLabel: 'Étapes opérationnelles',
+    btnYes: '✓ Oui',
+    btnNA: '✕ S/O',
+    installBtnText: 'Installer l\'application',
+    iosInstallTip: 'Appuyez sur l\'icône de partage <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle; margin:0 2px;"><rect x="4" y="12" width="16" height="10" rx="2" ry="2"></rect><polyline points="9 8 12 5 15 8"></polyline><line x1="12" y1="5" x2="12" y2="17"></line></svg> et sélectionnez "Sur l\'écran d\'accueil" pour l\'installer.',
+  },
+  es: {
+    flag: '🇪🇸', code: 'ES',
+    searchPlaceholder: 'Buscar procedimientos...',
+    procedures: 'procedimiento', procedures_pl: 'procedimientos',
+    results: 'resultado', results_pl: 'resultados',
+    clear: 'Borrar',
+    expandAll: 'Expandir todo',
+    collapseAll: 'Contraer todo',
+    loading: 'Cargando...',
+    noResults: 'No se encontraron procedimientos',
+    noData: 'No hay procedimientos cargados.<br>Vaya al panel de administración para cargar procedimientos.',
+    loadError: 'Error de carga',
+    adminPanel: 'Panel de administración',
+    welcomeTitle: 'Bienvenido a ProcedureFlow',
+    welcomeText: 'Seleccione un procedimiento de la lista de la izquierda para ver sus detalles y pasos operativos.',
+    tip1: 'Use la barra de búsqueda para encontrar procedimientos rápidamente',
+    tip2: 'Los procedimientos están organizados por categoría',
+    tip3: 'También funciona en tablet y smartphone',
+    stepsLabel: 'Pasos operativos',
+    btnYes: '✓ Sí',
+    btnNA: '✕ N/A',
+    installBtnText: 'Instalar Aplicación',
+    iosInstallTip: 'Toca el botón de compartir <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle; margin:0 2px;"><rect x="4" y="12" width="16" height="10" rx="2" ry="2"></rect><polyline points="9 8 12 5 15 8"></polyline><line x1="12" y1="5" x2="12" y2="17"></line></svg> y selecciona "Añadir a pantalla de inicio" para instalar.',
+  },
+};
+
+let currentLang = 'en';
+
+function detectLang() {
+  const stored = localStorage.getItem('pf-lang');
+  if (stored && LANGS[stored]) return stored;
+  const browser = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  return LANGS[browser] ? browser : 'en';
+}
+
+function t(key) {
+  return LANGS[currentLang][key] || LANGS.en[key] || key;
+}
+
+function applyLang() {
+  const l = LANGS[currentLang];
+  document.documentElement.lang = currentLang;
+
+  // Navbar button
+  document.getElementById('langFlag').textContent = l.flag;
+
+  // Mark active option
+  document.querySelectorAll('.lang-option').forEach(opt => {
+    opt.classList.toggle('active', opt.dataset.lang === currentLang);
+  });
+
+  // Search placeholder
+  document.getElementById('searchInput').placeholder = l.searchPlaceholder;
+
+  // Expand / collapse buttons
+  const [btnExp, btnCol] = document.querySelectorAll('.cat-ctrl-btn');
+  if (btnExp) btnExp.lastChild.textContent = ' ' + l.expandAll;
+  if (btnCol) btnCol.lastChild.textContent = ' ' + l.collapseAll;
+
+  // Admin link
+  const adminLink = document.querySelector('.backend-link');
+  if (adminLink) adminLink.lastChild.textContent = l.adminPanel;
+
+  // Welcome screen
+  const wTitle = document.querySelector('.welcome h1');
+  const wText  = document.querySelector('.welcome > p');
+  if (wTitle) wTitle.textContent = l.welcomeTitle;
+  if (wText)  wText.textContent  = l.welcomeText;
+
+  const tips = document.querySelectorAll('.tip span:last-child');
+  if (tips[0]) tips[0].textContent = l.tip1;
+  if (tips[1]) tips[1].textContent = l.tip2;
+  if (tips[2]) tips[2].textContent = l.tip3;
+
+  // PWA install elements
+  const installPwaBtn = document.getElementById('installPwaBtn');
+  if (installPwaBtn) {
+    installPwaBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ${l.installBtnText}`;
+  }
+
+  const iosInstallTip = document.getElementById('iosInstallTip');
+  if (iosInstallTip) {
+    iosInstallTip.innerHTML = `<span class="ios-install-icon">📲</span> <span>${l.iosInstallTip}</span>`;
+  }
+
+  // Re-render list so count labels and buttons update
+  renderList();
+}
+
+function setLang(lang) {
+  if (!LANGS[lang]) return;
+  currentLang = lang;
+  localStorage.setItem('pf-lang', lang);
+  closeLangDropdown();
+  applyLang();
+}
+
+// Dropdown open/close
+function closeLangDropdown() {
+  document.getElementById('langDropdown').classList.remove('open');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('langBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    document.getElementById('langDropdown').classList.toggle('open');
+  });
+  document.addEventListener('click', closeLangDropdown);
+});
+
+// ─── Dark mode ───────────────────────────────────────────────────────────────
+(function initDarkMode() {
+  const stored = localStorage.getItem('pf-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (stored === 'dark' || (!stored && prefersDark)) {
+    document.body.classList.add('dark');
+  }
+})();
+
+function toggleDark() {
+  const isDark = document.body.classList.toggle('dark');
+  localStorage.setItem('pf-theme', isDark ? 'dark' : 'light');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('darkToggle').addEventListener('click', toggleDark);
+});
+
+// ─── Microsoft Teams integration ─────────────────────────────────────────────
+(function initTeams() {
+  if (typeof microsoftTeams === 'undefined') return;
+
+  microsoftTeams.app.initialize().then(() => {
+    document.body.classList.add('in-teams');
+
+    microsoftTeams.app.getContext().then(ctx => {
+      // Apply correct theme
+      applyTeamsTheme(ctx.app?.theme || 'default');
+
+      // Listen for live theme changes (user switches mode)
+      microsoftTeams.app.registerOnThemeChangeHandler(applyTeamsTheme);
+
+      // Tell Teams we are ready to be shown
+      microsoftTeams.app.notifyAppLoaded();
+      microsoftTeams.app.notifySuccess();
+    });
+  }).catch(() => {
+    // Not inside Teams — normal browser mode, no changes needed
+  });
+})();
+
+function applyTeamsTheme(theme) {
+  document.body.classList.remove('teams-dark', 'teams-contrast');
+  if (theme === 'dark')     document.body.classList.add('teams-dark');
+  if (theme === 'contrast') document.body.classList.add('teams-contrast');
+}
+
+// ─── IndexedDB ───────────────────────────────────────────────────────────────
+const DB_NAME = 'ProcedureFlowDB';
+const DB_VERSION = 3;
+const STORE = 'procedures';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+      }
+      if (!db.objectStoreNames.contains('settings')) {
+        db.createObjectStore('settings');
+      }
+    };
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function dbGetAll(db) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).getAll();
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function dbAddMultiple(db, items) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    items.forEach(item => store.add(item));
+    tx.oncomplete = () => resolve();
+    tx.onerror = e => reject(e.target.error);
+  });
+}
+
+// ─── Sample data ─────────────────────────────────────────────────────────────
+const SAMPLE_DATA = [
+  { tipologia: 'Safety', titolo: 'Evacuation Procedure', descrizione: 'Operational instructions for the safe evacuation of company premises in the event of an emergency.', passaggi: '1. Activate the fire alarm\n2. Stop all activities immediately\n3. Reach the nearest emergency exit\n4. Do not use lifts or elevators\n5. Gather at the designated assembly point\n6. Report your presence to the responsible person\n7. Wait for instructions from the authorities' },
+  { tipologia: 'Safety', titolo: 'Workplace Injury Management', descrizione: 'Procedure to follow in the event of an injury or accident in the workplace.', passaggi: '1. Provide immediate first aid to the person involved\n2. Contact the company doctor or emergency services if required\n3. Isolate the accident area\n4. Notify the safety manager\n5. Complete the incident report form\n6. Retain all documentation related to the event' },
+  { tipologia: 'Operations', titolo: 'Morning Shift Opening', descrizione: 'Operational checklist for correctly starting the morning shift.', passaggi: '1. Verify the attendance of shift staff\n2. Conduct the daily team briefing\n3. Check the status of equipment\n4. Verify stock and available materials\n5. Read pending communications from the previous shift\n6. Update the activity log\n7. Start the IT systems' },
+  { tipologia: 'Operations', titolo: 'Evening Shift Closing', descrizione: 'Closing procedure and handover at the end of the evening shift.', passaggi: '1. Complete all ongoing tasks or document their status\n2. Update the shift log with relevant notes\n3. Verify workplace security\n4. Switch off non-essential equipment\n5. Perform the handover with the next shift\n6. Sign the attendance register' },
+  { tipologia: 'Maintenance', titolo: 'Monthly Equipment Maintenance', descrizione: 'Monthly preventive maintenance plan for the main machinery on site.', passaggi: '1. Schedule the intervention with the production manager\n2. Lock out / tag out the machine (LOTO)\n3. Check the condition of wearing components\n4. Replace filters and lubricants per the technical datasheet\n5. Check tensions and fastenings\n6. Perform a functional test after maintenance\n7. Fill in the maintenance register\n8. Return the machine to production' },
+  { tipologia: 'Maintenance', titolo: 'Wear Component Replacement', descrizione: 'Standard procedure for replacing components subject to wear during operation.', passaggi: '1. Identify the component to replace using the part number\n2. Check spare part availability in the warehouse\n3. Lock out the system before the intervention\n4. Remove the worn component by reversing the assembly sequence\n5. Install the new component according to technical specifications\n6. Verify correct operation\n7. Dispose of the replaced component in accordance with regulations' }
+];
+
+// ─── Category colors ──────────────────────────────────────────────────────────
+const CAT_COLORS = [
+  { bg: '#EFF6FF', border: '#2563EB', text: '#1D4ED8', dot: '#2563EB' },
+  { bg: '#F0FDF4', border: '#16A34A', text: '#15803D', dot: '#16A34A' },
+  { bg: '#FFF7ED', border: '#EA580C', text: '#C2410C', dot: '#EA580C' },
+  { bg: '#FDF4FF', border: '#9333EA', text: '#7E22CE', dot: '#9333EA' },
+  { bg: '#FFFBEB', border: '#D97706', text: '#B45309', dot: '#D97706' },
+  { bg: '#F0FDFA', border: '#0D9488', text: '#0F766E', dot: '#0D9488' },
+  { bg: '#FFF1F2', border: '#E11D48', text: '#BE123C', dot: '#E11D48' },
+  { bg: '#F0F9FF', border: '#0284C7', text: '#0369A1', dot: '#0284C7' },
+];
+
+const catMap = {};
+let catIndex = 0;
+function getCatColor(tipologia) {
+  if (!catMap[tipologia]) {
+    catMap[tipologia] = CAT_COLORS[catIndex % CAT_COLORS.length];
+    catIndex++;
+  }
+  return catMap[tipologia];
+}
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let allProcedures = [];
+let filteredProcedures = [];
+let selectedId = null;
+let searchQuery = '';
+let db;
+let sharedFolderHandle = null;
+
+// ─── UI helpers ──────────────────────────────────────────────────────────────
+function highlight(text, query) {
+  if (!query) return escHtml(text);
+  const regex = new RegExp(`(${escRegex(query)})`, 'gi');
+  return escHtml(text).replace(regex, '<mark class="highlight">$1</mark>');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function parseSteps(passaggi) {
+  if (!passaggi) return [];
+  const lines = passaggi.split('\n').map(l => l.trim()).filter(Boolean);
+  const stepRegex = /^\d+[\.\)]\s+(.+)/;
+  const numbered = lines.every(l => stepRegex.test(l));
+  if (numbered) {
+    return lines.map(l => l.replace(/^\d+[\.\)]\s+/, ''));
+  }
+  // If there are 2+ lines treat each as a step
+  if (lines.length >= 2) return lines;
+  return [passaggi.trim()];
+}
+
+// ─── Render sidebar list ──────────────────────────────────────────────────────
+function renderList() {
+  const list = document.getElementById('procList');
+  const q = searchQuery.toLowerCase();
+
+  const toShow = q
+    ? allProcedures.filter(p =>
+        p.titolo?.toLowerCase().includes(q) ||
+        p.tipologia?.toLowerCase().includes(q) ||
+        p.descrizione?.toLowerCase().includes(q) ||
+        p.keywords?.toLowerCase().includes(q))
+    : allProcedures;
+
+  filteredProcedures = toShow;
+
+  // Update search meta
+  const countEl = document.getElementById('searchCount');
+  const clearBtn = document.getElementById('clearSearch');
+  if (q) {
+    const n = toShow.length;
+    countEl.textContent = `${n} ${n === 1 ? t('results') : t('results_pl')}`;
+    clearBtn.textContent = t('clear');
+    clearBtn.style.display = '';
+  } else {
+    const n = allProcedures.length;
+    countEl.textContent = `${n} ${n === 1 ? t('procedures') : t('procedures_pl')}`;
+    clearBtn.style.display = 'none';
+  }
+
+  if (toShow.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <p>${q ? t('noResults') : t('noData')}</p>
+    </div>`;
+    document.getElementById('catControls').style.display = 'none';
+    return;
+  }
+
+  // Group by tipologia
+  const groups = {};
+  toShow.forEach(p => {
+    if (!groups[p.tipologia]) groups[p.tipologia] = [];
+    groups[p.tipologia].push(p);
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([tipo, items]) => {
+    const col = getCatColor(tipo);
+    const isCollapsed = false;
+    html += `<div class="type-group${isCollapsed ? ' collapsed' : ''}" data-type="${escHtml(tipo)}">
+      <div class="type-header" onclick="toggleGroup(this)">
+        <div class="type-label">
+          <span class="type-dot" style="background:${col.dot}"></span>
+          <span style="color:${col.text}">${escHtml(tipo)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="type-count" style="background:${col.bg};color:${col.text}">${items.length}</span>
+          <svg class="type-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="proc-items">`;
+    items.forEach(p => {
+      const active = p.id === selectedId ? ' active' : '';
+      html += `<div class="proc-item${active}" data-id="${p.id}" onclick="selectProcedure(${p.id})">
+        ${highlight(p.titolo, q)}
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  list.innerHTML = html;
+
+  // Show expand/collapse controls only when there are multiple groups
+  const groupCount = Object.keys(groups).length;
+  document.getElementById('catControls').style.display = groupCount > 1 ? '' : 'none';
+}
+
+// ─── Toggle accordion group ───────────────────────────────────────────────────
+function toggleGroup(headerEl) {
+  headerEl.closest('.type-group').classList.toggle('collapsed');
+}
+
+function expandAll() {
+  document.querySelectorAll('.type-group.collapsed').forEach(g => g.classList.remove('collapsed'));
+}
+
+function collapseAll() {
+  document.querySelectorAll('.type-group:not(.collapsed)').forEach(g => g.classList.add('collapsed'));
+}
+
+// ─── Step check state (keyed by procId-stepIndex) ────────────────────────────
+const stepStates = {}; // { "42-0": "yes"|"no"|null, ... }
+
+function setStepState(procId, stepIdx, state) {
+  const key = `${procId}-${stepIdx}`;
+  stepStates[key] = stepStates[key] === state ? null : state;
+  const card = document.querySelector(`.step-card[data-step="${stepIdx}"]`);
+  if (!card) return;
+  card.classList.remove('state-yes', 'state-no');
+  const yesBtn = card.querySelector('.step-chk.yes');
+  const noBtn  = card.querySelector('.step-chk.no');
+  yesBtn.classList.remove('active');
+  noBtn.classList.remove('active');
+  if (stepStates[key] === 'yes') { card.classList.add('state-yes'); yesBtn.classList.add('active'); }
+  if (stepStates[key] === 'no')  { card.classList.add('state-no');  noBtn.classList.add('active'); }
+}
+
+// ─── Select & display procedure ───────────────────────────────────────────────
+function selectProcedure(id) {
+  selectedId = id;
+  const proc = allProcedures.find(p => p.id === id);
+  if (!proc) return;
+
+  if (window.innerWidth <= 768) closeSidebar();
+
+  document.querySelectorAll('.proc-item').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.id) === id);
+  });
+
+  const col = getCatColor(proc.tipologia);
+  const steps = parseSteps(proc.passaggi);
+
+  let stepsHtml = '';
+  if (steps.length === 0) {
+    stepsHtml = '';
+  } else if (steps.length === 1) {
+    stepsHtml = `<div class="single-step">${escHtml(steps[0])}</div>`;
+  } else {
+    stepsHtml = `<div class="steps-list">` +
+      steps.map((s, i) => {
+        const key = `${id}-${i}`;
+        const st = stepStates[key] || null;
+        const lines = s.split('\n').map(l => l.trim()).filter(Boolean);
+        const mainLine = lines[0];
+        const subLines = lines.slice(1);
+        const subHtml = subLines.length
+          ? `<ul class="step-sub-list">${subLines.map(l => `<li>${escHtml(l)}</li>`).join('')}</ul>`
+          : '';
+        return `<div class="step-card${st ? ' state-'+st : ''}" data-step="${i}">
+          <span class="step-bullet" style="background:${col.dot}"></span>
+          <div class="step-body">
+            <div class="step-text">${escHtml(mainLine)}${subHtml}</div>
+            <div class="step-check-row">
+              <button type="button" class="step-chk yes${st==='yes'?' active':''}" onclick="setStepState(${id},${i},'yes')">${t('btnYes')}</button>
+              <button type="button" class="step-chk no${st==='no'?' active':''}"  onclick="setStepState(${id},${i},'no')">${t('btnNA')}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('') +
+      `</div>`;
+  }
+
+  document.getElementById('welcomeScreen').style.display = 'none';
+  const detail = document.getElementById('procDetail');
+  detail.style.display = '';
+  detail.innerHTML = `
+    <div class="proc-detail-header">
+      <div class="proc-badge" style="background:${col.bg};color:${col.text};border:1px solid ${col.border}">
+        <span style="width:6px;height:6px;border-radius:50%;background:${col.dot};display:inline-block"></span>
+        ${escHtml(proc.tipologia)}
+      </div>
+      <h1 class="proc-title">${escHtml(proc.titolo)}</h1>
+      ${proc.descrizione ? `<p class="proc-description">${escHtml(proc.descrizione)}</p>` : ''}
+    </div>
+    ${steps.length > 0 ? `<div class="steps-label">${t('stepsLabel')} (${steps.length})</div>${stepsHtml}` : ''}
+  `;
+}
+
+// ─── Mobile sidebar toggle ────────────────────────────────────────────────────
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('visible');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('visible');
+}
+
+document.getElementById('hamburgerBtn').addEventListener('click', openSidebar);
+document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+
+// ─── Search ───────────────────────────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  renderList();
+});
+document.getElementById('clearSearch').addEventListener('click', () => {
+  document.getElementById('searchInput').value = '';
+  searchQuery = '';
+  renderList();
+});
+
+// ─── Shared folder (File System Access API) ──────────────────────────────────
+const SHARED_FILE = 'procedures.json';
+
+function settingsGet(idb, key) {
+  return new Promise((resolve, reject) => {
+    const tx = idb.transaction('settings', 'readonly');
+    const req = tx.objectStore('settings').get(key);
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+async function tryLoadSharedFolder() {
+  if (!('showDirectoryPicker' in window)) return false;
+  try {
+    const handle = await settingsGet(db, 'shared_dir');
+    if (!handle) return false;
+    const perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm === 'granted' || perm === 'prompt') {
+      sharedFolderHandle = handle;
+      return true;
+    }
+  } catch(_) {}
+  return false;
+}
+
+async function ensureFolderPermission() {
+  if (!sharedFolderHandle) return false;
+  let perm = await sharedFolderHandle.queryPermission({ mode: 'readwrite' });
+  if (perm === 'prompt') perm = await sharedFolderHandle.requestPermission({ mode: 'readwrite' });
+  return perm === 'granted';
+}
+
+async function loadFromSharedFolder() {
+  if (!sharedFolderHandle) return null;
+  const ok = await ensureFolderPermission();
+  if (!ok) return null;
+  try {
+    const fh = await sharedFolderHandle.getFileHandle(SHARED_FILE);
+    const file = await fh.getFile();
+    const text = await file.text();
+    return JSON.parse(text);
+  } catch(_) { return null; }
+}
+
+async function saveToSharedFolder(procs) {
+  if (!sharedFolderHandle) return;
+  const ok = await ensureFolderPermission();
+  if (!ok) return;
+  try {
+    const fh = await sharedFolderHandle.getFileHandle(SHARED_FILE, { create: true });
+    const w = await fh.createWritable();
+    await w.write(JSON.stringify(procs));
+    await w.close();
+  } catch(_) {}
+}
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+async function init() {
+  currentLang = detectLang();
+  applyLang();
+
+  db = await openDB();
+
+  const hasFolder = await tryLoadSharedFolder();
+  if (hasFolder) {
+    const shared = await loadFromSharedFolder();
+    if (shared && shared.length > 0) {
+      await new Promise((res, rej) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        const store = tx.objectStore(STORE);
+        store.clear();
+        shared.forEach(p => store.put(p));
+        tx.oncomplete = res;
+        tx.onerror = e => rej(e.target.error);
+      });
+    }
+  }
+
+  allProcedures = await dbGetAll(db);
+
+  if (allProcedures.length === 0) {
+    await dbAddMultiple(db, SAMPLE_DATA);
+    allProcedures = await dbGetAll(db);
+    await saveToSharedFolder(allProcedures);
+  }
+
+  renderList();
+}
+
+init().catch(err => {
+  document.getElementById('procList').innerHTML = `<div class="empty-state"><p>${t('loadError')}: ${err.message}</p></div>`;
+});
+
+// ─── PWA Service Worker & Install Prompt ──────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+let deferredPrompt;
+const installBtn = document.getElementById('installPwaBtn');
+const iosTip = document.getElementById('iosInstallTip');
+
+// Check user agent and display mode
+const isIOS = /Macintosh|iPad|iPhone|iPod/.test(navigator.userAgent) && 'ontouchend' in document;
+const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
+if (isIOS && !isStandalone && iosTip) {
+  iosTip.style.display = 'flex';
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBtn && !isStandalone) {
+    installBtn.style.display = 'flex';
+  }
+});
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  if (installBtn) {
+    installBtn.style.display = 'none';
+  }
+});
+</script>
+</body>
+</html>

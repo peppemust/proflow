@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProcedureFlow – Tab configuration</title>
+<script src="https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+.config-card { max-width: 440px; width: 100%; padding: 32px; }
+.config-icon {
+  width: 56px; height: 56px; background: var(--primary-light);
+  border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center;
+  color: var(--primary); margin-bottom: 20px;
+}
+.config-title { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.config-sub   { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 24px; }
+label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+.option-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); background: var(--bg-app);
+  cursor: pointer; margin-bottom: 8px; transition: border-color var(--transition);
+}
+.option-row:hover { border-color: var(--primary); }
+.option-row input[type=radio] { margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+.option-label { font-size: 0.875rem; font-weight: 500; color: var(--text-primary); }
+.option-desc  { font-size: 0.775rem; color: var(--text-muted); margin-top: 2px; }
+.option-row.selected { border-color: var(--primary); background: var(--primary-light); }
+</style>
+</head>
+<body>
+<div class="card config-card">
+  <div class="config-icon">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+  </div>
+  <div class="config-title">Add ProcedureFlow</div>
+  <div class="config-sub">Choose what to display in this tab. You can change it later.</div>
+
+  <label>View</label>
+  <div id="optionsContainer">
+    <div class="option-row selected" data-value="all" onclick="selectOption(this)">
+      <input type="radio" name="view" value="all" checked>
+      <div>
+        <div class="option-label">All procedures</div>
+        <div class="option-desc">Browse all categories and procedures</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px" id="statusMsg"></div>
+</div>
+
+<script>
+microsoftTeams.app.initialize().then(() => {
+  microsoftTeams.pages.config.registerOnSaveHandler(saveEvent => {
+    const selected = document.querySelector('[data-value].selected');
+    const value = selected ? selected.dataset.value : 'all';
+    microsoftTeams.pages.config.setConfig({
+      suggestedDisplayName: 'ProcedureFlow',
+      entityId: 'procedureflow-' + value,
+      contentUrl: location.origin + '/index.html?teamsView=' + encodeURIComponent(value),
+      websiteUrl: location.origin + '/index.html'
+    });
+    saveEvent.notifySuccess();
+  });
+
+  microsoftTeams.pages.config.setValidityState(true);
+});
+
+function selectOption(el) {
+  document.querySelectorAll('.option-row').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked = true;
+}
+</script>
+</body>
+</html>
